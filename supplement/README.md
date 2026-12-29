@@ -1,3 +1,9 @@
+# Version 6 active verification
+
+See [v6/README.md](v6/README.md) for explicit count regression checks, exact randomization controls, current logs and precise background source provenance. All older sections below are retained as historical notes.
+
+---
+
 # Version 5 active verification
 
 See [v5/README.md](v5/README.md) for source correspondence, capacity checks, the independent canonical-child control and version-specific logs. The earlier guide below is retained as history.
