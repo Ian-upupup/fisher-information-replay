@@ -1,0 +1,2 @@
+Negative control: one expected parity trace changed 8 -> 9 in a disposable copy; command python -O negative-fixture.py; exit=1; no success marker.
+RuntimeError: Verification failed: parity witness trace triple
