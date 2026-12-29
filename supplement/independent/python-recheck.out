@@ -1,0 +1,4 @@
+translation orbits 4335 root pair orbits 4334
+single-level 3 6 9
+witness [Fraction(2, 1), Fraction(6, 1), Fraction(9, 1)] sum 17
+optimum 17 seconds 26.39
