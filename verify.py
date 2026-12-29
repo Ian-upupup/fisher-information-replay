@@ -124,12 +124,45 @@ def small_tests():
 
 def trace(p):
     return sum((Fraction(sum(w*sum((-1)**((q&i).bit_count()%2) for i in range(16) if s>>i&1)**2 for q,w in zip(Q,W)),16*s.bit_count()) for s in p),Fraction(0))
+def check_partition(blocks, k):
+    """Verify exact count, intended 16-point universe, disjointness and union."""
+    universe = (1 << 16) - 1
+    require(len(blocks) == k, 'witness exact cell count')
+    require(all(isinstance(a, int) and 0 < a <= universe for a in blocks),
+            'witness masks inside intended universe')
+    union = 0
+    for a in blocks:
+        require((union & a) == 0, 'witness disjoint blocks')
+        union |= a
+    require(union == universe, 'witness union equals intended universe')
+
+def partition_boundary_tests():
+    # Valid two cells; each failing fixture isolates a distinct precondition.
+    check_partition((1, 65534), 2)
+    cases = [
+        ((1 << 16, 65534), 2, 'witness masks inside intended universe'),
+        ((0, 65535), 2, 'witness masks inside intended universe'),
+        ((-1, 65535), 2, 'witness masks inside intended universe'),
+        ((1, 65535), 2, 'witness disjoint blocks'),
+        ((1, 65532), 2, 'witness union equals intended universe'),
+        ((65535,), 2, 'witness exact cell count'),
+    ]
+    for masks, k, reason in cases:
+        try:
+            check_partition(masks, k)
+        except RuntimeError as error:
+            require(str(error) == 'Verification failed: ' + reason,
+                    'boundary fixture failed at intended predicate')
+        else:
+            raise RuntimeError('Verification failed: invalid partition accepted')
+    print('partition universe controls: 1 valid and 6 invalid cases passed')
+
 def check_witnesses():
+    partition_boundary_tests()
     witnesses=[((43605,21930),(10305,33300,5250,16680),(65,10240,20,33280,130,5120,40,16640)),((60285,5250),(10305,33300,16680,5250),(65,10240,20,33280,40,16640,130,5120))]
     for p,q,r in witnesses:
         for blocks,k in zip((p,q,r),(2,4,8)):
-            require(len(blocks)==k and all(a>0 for a in blocks) and sum(a.bit_count() for a in blocks)==16, 'witness budget and coverage')
-            require(all(not(a&b) for i,a in enumerate(blocks) for b in blocks[i+1:]), 'witness disjoint blocks')
+            check_partition(blocks, k)
         require(refines(p,q) and refines(q,r), 'witness nested refinement')
         require(tuple(trace(z) for z in (p,q,r))==(2,6,9), 'witness trace triple')
     require(isbinary(witnesses[0][0],witnesses[0][1]) and isbinary(witnesses[0][1],witnesses[0][2]), 'binary witness branching')
@@ -140,7 +173,9 @@ def check_witnesses():
             d={}
             for x in range(16):
                 k=tuple((q&x).bit_count()%2 for q in masks[:t]);d[k]=d.get(k,0)|(1<<x)
-            partitions.append(tuple(d.values()))
+            blocks = tuple(d.values())
+            check_partition(blocks, 2**t)
+            partitions.append(blocks)
         require(tuple(trace(z) for z in partitions)==expected, 'parity witness trace triple')
     print('two explicit witnesses and all three parity strategies checked using exact fractions')
 
