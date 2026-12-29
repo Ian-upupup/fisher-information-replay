@@ -10,8 +10,13 @@ import json
 from pathlib import Path
 Q=(1,7,9,10,11,14); W=(3,2,2,1,2,2)
 
+def require(condition, message):
+    """Fail closed even when Python runs with -O or -OO."""
+    if not condition:
+        raise RuntimeError("Verification failed: " + message)
+
 def solve(n, qs, ws, caps):
-    assert n>0 and n&(n-1)==0
+    require(n>0 and n&(n-1)==0, 'domain cardinality is a power of two')
     amax,bmax=caps[1:]; stride=bmax+1; N=1<<n; whole=N-1; L=lcm(*range(1,n+1)); D=n*L
     sizes=[s.bit_count() for s in range(N)]
     v=[0]*N
@@ -25,9 +30,9 @@ def solve(n, qs, ws, caps):
         elements=[x for x in range(n) if s>>x&1]
         for d in range(n):
             A=sum(1<<(x^d) for x in elements)
-            assert orbit[A] in (-1,s) and v[A]==v[s]
+            require(orbit[A] in (-1,s) and v[A]==v[s], 'translation orbit is consistent')
             orbit[A]=s
-    assert all(s>=0 for s in orbit)
+    require(all(s>=0 for s in orbit), 'all subsets have representatives')
     reps.sort(key=lambda s:(sizes[s],s)); P={};H={};B={};F={}
     # The empty remainder is handled explicitly; all proper blocks computed earlier by cardinality.
     for s in reps:
@@ -102,19 +107,19 @@ def refines(p,q):return all(any(a&b==a for b in p) for a in q)
 def isbinary(p,q):return refines(p,q) and all(sum(a&b==a for a in q)<=2 for b in p)
 def small_tests():
     for n,qs,ws,caps in [(4,(1,2,3),(1,4,2),(2,3,4)),(4,(1,2,3),(3,3,1),(2,4,4))]:
-        x=solve(n,qs,ws,caps); cell=x['cell'];parts=list(brute_partitions(n));pmax=[max(sum(cell[s] for s in p) for p in parts if len(p)==k) for k in range(1,n+1)]; assert x['P'][1:]==pmax
+        x=solve(n,qs,ws,caps); cell=x['cell'];parts=list(brute_partitions(n));pmax=[max(sum(cell[s] for s in p) for p in parts if len(p)==k) for k in range(1,n+1)]; require(x['P'][1:]==pmax, 'small-instance single-stage optima')
         vals={};bb=-1
         for p,q,r in product(parts,repeat=3):
             if len(p)>caps[0] or len(q)>caps[1] or len(r)>caps[2] or not refines(p,q) or not refines(q,r):continue
             budget=(len(p),len(q),len(r));value=sum(cell[s] for z in (p,q,r) for s in z);vals[budget]=max(vals.get(budget,-1),value)
             if isbinary(p,q) and isbinary(q,r):bb=max(bb,value)
-        assert vals==x['vals'],(vals,x['vals'])
+        require(vals==x['vals'], 'small-instance all nested optima')
         # Unconstrained binary is maximized separately, without the smaller test global cap.
         unrestricted=max(sum(cell[s] for z in (p,q,r) for s in z) for p,q,r in product(parts,repeat=3) if len(p)<=2 and isbinary(p,q) and isbinary(q,r))
-        assert unrestricted==x['binary'][3] and bb<=unrestricted
+        require(unrestricted==x['binary'][3] and bb<=unrestricted, 'small-instance binary maxima')
         # Brute force traces also checked by direct fractional expression, not the scaled DP formula.
         for s in range(1,1<<n):
-            direct=Fraction(sum(w*sum((-1)**((q&i).bit_count()%2) for i in range(n) if s>>i&1)**2 for q,w in zip(qs,ws)),n*s.bit_count());assert direct==Fraction(cell[s],x['scale'])
+            direct=Fraction(sum(w*sum((-1)**((q&i).bit_count()%2) for i in range(n) if s>>i&1)**2 for q,w in zip(qs,ws)),n*s.bit_count());require(direct==Fraction(cell[s],x['scale']), 'small-instance exact fractional trace')
     print('small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed')
 
 def trace(p):
@@ -123,12 +128,12 @@ def check_witnesses():
     witnesses=[((43605,21930),(10305,33300,5250,16680),(65,10240,20,33280,130,5120,40,16640)),((60285,5250),(10305,33300,16680,5250),(65,10240,20,33280,40,16640,130,5120))]
     for p,q,r in witnesses:
         for blocks,k in zip((p,q,r),(2,4,8)):
-            assert len(blocks)==k and all(a>0 for a in blocks) and sum(a.bit_count() for a in blocks)==16
-            assert all(not(a&b) for i,a in enumerate(blocks) for b in blocks[i+1:])
-        assert refines(p,q) and refines(q,r)
-        assert tuple(trace(z) for z in (p,q,r))==(2,6,9)
-    assert isbinary(witnesses[0][0],witnesses[0][1]) and isbinary(witnesses[0][1],witnesses[0][2])
-    assert not isbinary(witnesses[1][0],witnesses[1][1])
+            require(len(blocks)==k and all(a>0 for a in blocks) and sum(a.bit_count() for a in blocks)==16, 'witness budget and coverage')
+            require(all(not(a&b) for i,a in enumerate(blocks) for b in blocks[i+1:]), 'witness disjoint blocks')
+        require(refines(p,q) and refines(q,r), 'witness nested refinement')
+        require(tuple(trace(z) for z in (p,q,r))==(2,6,9), 'witness trace triple')
+    require(isbinary(witnesses[0][0],witnesses[0][1]) and isbinary(witnesses[0][1],witnesses[0][2]), 'binary witness branching')
+    require(not isbinary(witnesses[1][0],witnesses[1][1]), 'unrestricted witness branching')
     for masks,expected in [((1,10,9),(3,6,8)),((1,7,9),(3,5,9)),((7,9,1),(2,6,9))]:
         partitions=[]
         for t in (1,2,3):
@@ -136,17 +141,17 @@ def check_witnesses():
             for x in range(16):
                 k=tuple((q&x).bit_count()%2 for q in masks[:t]);d[k]=d.get(k,0)|(1<<x)
             partitions.append(tuple(d.values()))
-        assert tuple(trace(z) for z in partitions)==expected
+        require(tuple(trace(z) for z in partitions)==expected, 'parity witness trace triple')
     print('two explicit witnesses and all three parity strategies checked using exact fractions')
 
 def main():
     start=perf_counter();small_tests();check_witnesses();x=solve(16,Q,W,(2,4,8));D=x['scale']
-    assert (x['P'][2],x['P'][4],x['P'][8])==(3*D,6*D,9*D)
-    assert x['binary'][3]==x['balanced'][3]==17*D
-    assert max(x['vals'].values())==x['vals'][2,4,8]==17*D
+    require((x['P'][2],x['P'][4],x['P'][8])==(3*D,6*D,9*D), 'main single-stage optima')
+    require(x['binary'][3]==x['balanced'][3]==17*D, 'binary and balanced maxima')
+    require(max(x['vals'].values())==x['vals'][2,4,8]==17*D, 'global cumulative maximum')
     # Independent exact 44-entry expected table from full non-orbit C++ replay.
     expected={(1, 1, 1): 0, (1, 1, 2): 34594560, (1, 1, 3): 51891840, (1, 1, 4): 69189120, (1, 1, 5): 77837760, (1, 1, 6): 86486400, (1, 1, 7): 95135040, (1, 1, 8): 103783680, (1, 2, 2): 69189120, (1, 2, 3): 86486400, (1, 2, 4): 103783680, (1, 2, 5): 110990880, (1, 2, 6): 121080960, (1, 2, 7): 128288160, (1, 2, 8): 138378240, (1, 3, 3): 103783680, (1, 3, 4): 121080960, (1, 3, 5): 128288160, (1, 3, 6): 138378240, (1, 3, 7): 144144000, (1, 3, 8): 152792640, (1, 4, 4): 138378240, (1, 4, 5): 147026880, (1, 4, 6): 155675520, (1, 4, 7): 164324160, (1, 4, 8): 172972800, (2, 2, 2): 103783680, (2, 2, 3): 121080960, (2, 2, 4): 138378240, (2, 2, 5): 145585440, (2, 2, 6): 155675520, (2, 2, 7): 162882720, (2, 2, 8): 172972800, (2, 3, 3): 138378240, (2, 3, 4): 155675520, (2, 3, 5): 162882720, (2, 3, 6): 172972800, (2, 3, 7): 178738560, (2, 3, 8): 184504320, (2, 4, 4): 172972800, (2, 4, 5): 178738560, (2, 4, 6): 184504320, (2, 4, 7): 190270080, (2, 4, 8): 196035840}
-    assert x['vals']==expected and len(expected)==44
+    require(x['vals']==expected and len(expected)==44, 'complete 44-entry expected table')
     print('scale',D,'nonempty orbit representatives',x['orbit_reps'],'first-pair orbit keys',x['root_pair_orbits'])
     print('44 exact budget optima agree with full C++ replay')
     print('separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17')
