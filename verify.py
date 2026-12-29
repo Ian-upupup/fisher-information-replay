@@ -15,8 +15,17 @@ def require(condition, message):
     if not condition:
         raise RuntimeError("Verification failed: " + message)
 
+def check_capacities(n, caps):
+    # The first-stage recurrence explicitly enumerates one or two blocks only.
+    require(isinstance(caps, tuple) and len(caps) == 3 and
+            all(type(k) is int for k in caps), 'capacity tuple of three integers')
+    require(caps[0] == 2, 'first capacity must be two')
+    require(2 <= caps[1] <= caps[2] <= n,
+            'nondecreasing remaining capacities within universe')
+
 def solve(n, qs, ws, caps):
     require(n>0 and n&(n-1)==0, 'domain cardinality is a power of two')
+    check_capacities(n, caps)
     amax,bmax=caps[1:]; stride=bmax+1; N=1<<n; whole=N-1; L=lcm(*range(1,n+1)); D=n*L
     sizes=[s.bit_count() for s in range(N)]
     v=[0]*N
@@ -74,8 +83,11 @@ def solve(n, qs, ws, caps):
     for a in range(2,amax+1):
         for b in range(a,bmax+1):vals[(2,a,b)]=-1
     root=whole&-whole;m=whole^root;t=m
-    # Translate each ordered first block to its representative; complement transforms with it.
-    # Hence pairs are determined by representative of A; include both sizes automatically.
+    # A and C are the actual complementary children. Canonicalize each independently:
+    # x and y need not be complementary masks. H is invariant under translation;
+    # each representative's optimizing subchain can be translated back into its
+    # own actual child. Only the values are combined, never masks in the two
+    # independently translated coordinate systems. Cache by the ordered pair.
     seen=set()
     while True:
         A=t|root;C=whole^A
@@ -105,9 +117,70 @@ def brute_partitions(n):
 
 def refines(p,q):return all(any(a&b==a for b in p) for a in q)
 def isbinary(p,q):return refines(p,q) and all(sum(a&b==a for a in q)<=2 for b in p)
+def capacity_boundary_tests():
+    check_capacities(4, (2, 3, 4))
+    check_capacities(16, (2, 4, 8))
+    cases = [
+        ((1, 3, 4), 'first capacity must be two'),
+        ((3, 3, 4), 'first capacity must be two'),
+        ((2, 4), 'capacity tuple of three integers'),
+        ((2, 3.0, 4), 'capacity tuple of three integers'),
+        ((2, 1, 4), 'nondecreasing remaining capacities within universe'),
+        ((2, 4, 3), 'nondecreasing remaining capacities within universe'),
+        ((2, 3, 5), 'nondecreasing remaining capacities within universe'),
+    ]
+    for caps, reason in cases:
+        try:
+            solve(4, (1,2,3), (1,4,2), caps)
+        except RuntimeError as error:
+            require(str(error) == 'Verification failed: ' + reason,
+                    'capacity fixture failed at intended predicate')
+        else:
+            raise RuntimeError('Verification failed: unsupported capacity accepted')
+    print('capacity controls: 2 valid, 7 unsupported cases rejected')
+
+def translation_pair_tests(n, cell):
+    # Small independent oracle: enumerate both levels inside each child directly.
+    def translate(mask, d):
+        return sum(1 << (i ^ d) for i in range(n) if mask >> i & 1)
+    def partitions_on(mask):
+        points = [i for i in range(n) if mask >> i & 1]
+        return [tuple(sum(1 << points[i] for i in range(len(points))
+                          if block >> i & 1) for block in p)
+                for p in brute_partitions(len(points))]
+    def direct_H(mask):
+        parts = partitions_on(mask)
+        out = {}
+        for p, q in product(parts, repeat=2):
+            if refines(p, q):
+                key = len(p), len(q)
+                val = sum(cell[z] for z in p + q)
+                out[key] = max(out.get(key, -1), val)
+        return out
+    whole = (1 << n) - 1
+    count = overlap = 0
+    for A in range(1, whole, 2):
+        C = whole ^ A
+        x = min(translate(A, d) for d in range(n))
+        y = min(translate(C, d) for d in range(n))
+        dx = next(d for d in range(n) if translate(x, d) == A)
+        dy = next(d for d in range(n) if translate(y, d) == C)
+        require(translate(x, dx) & translate(y, dy) == 0 and
+                translate(x, dx) | translate(y, dy) == whole,
+                'separately translated children form actual split')
+        require(direct_H(A) == direct_H(x) and direct_H(C) == direct_H(y),
+                'independent child nested values preserved by translation')
+        count += 1
+        overlap += bool(x & y)
+    require(count == 7 and overlap > 0, 'small root pair overlap control')
+    print('canonical child controls:', count, 'actual splits,', overlap,
+          'overlapping canonical pairs; all nested values agree')
+
 def small_tests():
+    capacity_boundary_tests()
     for n,qs,ws,caps in [(4,(1,2,3),(1,4,2),(2,3,4)),(4,(1,2,3),(3,3,1),(2,4,4))]:
         x=solve(n,qs,ws,caps); cell=x['cell'];parts=list(brute_partitions(n));pmax=[max(sum(cell[s] for s in p) for p in parts if len(p)==k) for k in range(1,n+1)]; require(x['P'][1:]==pmax, 'small-instance single-stage optima')
+        translation_pair_tests(n, cell)
         vals={};bb=-1
         for p,q,r in product(parts,repeat=3):
             if len(p)>caps[0] or len(q)>caps[1] or len(r)>caps[2] or not refines(p,q) or not refines(q,r):continue
