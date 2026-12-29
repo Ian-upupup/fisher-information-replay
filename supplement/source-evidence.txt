@@ -1,0 +1,5 @@
+Willy Nilsson, Two limits of finite reports for Fisher information, third edition, Section 2, last sentence, PDF p. 3:
+"This does not decide the simultaneous optimum for nested partitions without the final identification deadline."
+Source: https://certxiv.org/pdf/certxiv:2612.00146v3.pdf
+SHA-256 of consulted edition: 69544e11421da37ee78e96727e2dc455a08a00a42236d86ccb46f19d22a87721
+This directly distinguishes the individual arbitrary-partition bounds from the simultaneous value proved under final identification. The abstract alone does not distinguish them. We do not assert priority beyond resolving the stated scope in the public v3 article, and we have not verified earlier V80 notes.
