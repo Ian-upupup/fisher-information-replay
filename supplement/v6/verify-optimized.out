@@ -1,0 +1,11 @@
+capacity controls: 2 valid, 7 unsupported cases rejected
+canonical child controls: 7 actual splits, 7 overlapping canonical pairs; all nested values agree
+canonical child controls: 7 actual splits, 7 overlapping canonical pairs; all nested values agree
+small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed
+partition universe controls: 1 valid and 6 invalid cases passed
+two explicit witnesses and all three parity strategies checked using exact fractions
+randomization controls: cell-only trace preserved; flipped labels 3 -> 0
+scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334
+44 exact budget optima match embedded table from separate C++ enumeration (C++ not executed here)
+separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17
+PASS seconds 32.057
