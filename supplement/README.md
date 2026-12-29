@@ -1,3 +1,9 @@
+# Current verification guide
+
+Version 4 uses the root ../verify.py as the active journal verifier; refer to [v4/README.md](v4/README.md) for its boundary fixtures and prior replay records. The v3 logs are archived under v3/. The older v2 material below is retained unchanged as historical corroboration, not as a current verifier claim.
+
+---
+
 # Additional independent checks for version 2
 
 The already certified root Python replay and its certxiv.json are unchanged. This supplement makes available the C++ enumeration previously described in v1, the additional independently developed checks, and their original/recheck outputs. All data are mathematical constants specified in the paper. No external package or network is needed for these computations.
