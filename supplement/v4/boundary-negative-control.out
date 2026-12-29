@@ -1,0 +1,3 @@
+Fixture: (65536, 65534) old count/disjointness predicate: True
+New check rejected: Verification failed: witness masks inside intended universe
+PASS: malformed out-of-universe witness rejected even with python -O
