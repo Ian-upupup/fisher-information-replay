@@ -1,0 +1,7 @@
+Primary source: W. Nilsson, Two limits of finite reports for Fisher information, certxiv:2612.00146v3, Section 2, PDF page 3.
+Stable source PDF: https://certxiv.org/pdf/certxiv:2612.00146v3.pdf
+Accessed and independently refetched: 2026-12-29 UTC.
+Byte length: 207784
+SHA-256: 69544e11421da37ee78e96727e2dc455a08a00a42236d86ccb46f19d22a87721
+Navigation: locate the last sentence of Section 2 after the three individual extrema and immediately before the next section.
+The original source explicitly leaves the simultaneous unrestricted problem undecided; the manuscript limits the priority claim to that stated public question. The source text itself can be independently inspected at this URL; no earlier private research notes are asserted to have been checked.
