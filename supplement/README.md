@@ -1,3 +1,9 @@
+# Version 5 active verification
+
+See [v5/README.md](v5/README.md) for source correspondence, capacity checks, the independent canonical-child control and version-specific logs. The earlier guide below is retained as history.
+
+---
+
 # Current verification guide
 
 Version 4 uses the root ../verify.py as the active journal verifier; refer to [v4/README.md](v4/README.md) for its boundary fixtures and prior replay records. The v3 logs are archived under v3/. The older v2 material below is retained unchanged as historical corroboration, not as a current verifier claim.
