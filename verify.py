@@ -172,7 +172,7 @@ def translation_pair_tests(n, cell):
                 'independent child nested values preserved by translation')
         count += 1
         overlap += bool(x & y)
-    require(count == 7 and overlap > 0, 'small root pair overlap control')
+    require(count == 7 and overlap == 7, 'all seven small root pairs overlap after canonicalization')
     print('canonical child controls:', count, 'actual splits,', overlap,
           'overlapping canonical pairs; all nested values agree')
 
@@ -252,8 +252,50 @@ def check_witnesses():
         require(tuple(trace(z) for z in partitions)==expected, 'parity witness trace triple')
     print('two explicit witnesses and all three parity strategies checked using exact fractions')
 
+def randomization_controls():
+    # Exact finite mixture at theta=0. The weighted derivatives for each label
+    # are probability masses times the unscaled character mean; multiplying
+    # their squares by w_q yields the trace without irrational square roots.
+    def mixture(strategies):
+        mass = {}
+        numerator = {}
+        for prob, labels in strategies:
+            for x, label in enumerate(labels):
+                p = prob / 16
+                mass[label] = mass.get(label, Fraction(0)) + p
+                sums = numerator.setdefault(label, [Fraction(0)] * len(Q))
+                for i,q in enumerate(Q):
+                    sums[i] += p * (-1)**((q & x).bit_count() % 2)
+        require(sum(mass.values()) == 1, 'mixture total mass')
+        return sum((sum(w*z*z for w,z in zip(W,numerator[label]))/p
+                    for label,p in mass.items()),Fraction(0))
+    # Distinct partitions sharing a cell: the physical cell identity alone has
+    # exactly the same Fisher trace as recording the randomized strategy index.
+    P = (255, 3840, 61440)
+    T = (255, 13056, 52224)
+    check_partition(P,3);check_partition(T,3)
+    probs = (Fraction(1,3),Fraction(2,3))
+    labels = [tuple(next(cell for cell in part if cell >> x & 1)
+                    for x in range(16)) for part in (P,T)]
+    recorded = mixture([(p,tuple((i,y) for y in lab))
+                        for i,(p,lab) in enumerate(zip(probs,labels))])
+    cell_only = mixture(list(zip(probs,labels)))
+    expected = sum((p*trace(part) for p,part in zip(probs,(P,T))),Fraction(0))
+    require(recorded == cell_only == expected, 'cell-valued suppression preserves trace')
+    # A fair independent coin reverses the labels of one parity report.
+    # The recorded coin preserves trace 3, whereas the unrecorded bit is uniform
+    # for every x and every theta, so its Fisher trace is zero.
+    a = tuple(x & 1 for x in range(16))
+    b = tuple(1-y for y in a)
+    p = Fraction(1,2)
+    kept = mixture([(p,tuple((0,y) for y in a)),(p,tuple((1,y) for y in b))])
+    hidden = mixture([(p,a),(p,b)])
+    require(kept == 3 and hidden == 0, 'coincident labels can strictly lose Fisher trace')
+    print('randomization controls: cell-only trace preserved; flipped labels 3 -> 0')
+
 def main():
-    start=perf_counter();small_tests();check_witnesses();x=solve(16,Q,W,(2,4,8));D=x['scale']
+    start=perf_counter();small_tests();check_witnesses();randomization_controls();x=solve(16,Q,W,(2,4,8));D=x['scale']
+    require((x['orbit_reps'], x['root_pair_orbits']) == (4335,4334), 'full-scale orbit counts')
     require((x['P'][2],x['P'][4],x['P'][8])==(3*D,6*D,9*D), 'main single-stage optima')
     require(x['binary'][3]==x['balanced'][3]==17*D, 'binary and balanced maxima')
     require(max(x['vals'].values())==x['vals'][2,4,8]==17*D, 'global cumulative maximum')
@@ -261,7 +303,7 @@ def main():
     expected={(1, 1, 1): 0, (1, 1, 2): 34594560, (1, 1, 3): 51891840, (1, 1, 4): 69189120, (1, 1, 5): 77837760, (1, 1, 6): 86486400, (1, 1, 7): 95135040, (1, 1, 8): 103783680, (1, 2, 2): 69189120, (1, 2, 3): 86486400, (1, 2, 4): 103783680, (1, 2, 5): 110990880, (1, 2, 6): 121080960, (1, 2, 7): 128288160, (1, 2, 8): 138378240, (1, 3, 3): 103783680, (1, 3, 4): 121080960, (1, 3, 5): 128288160, (1, 3, 6): 138378240, (1, 3, 7): 144144000, (1, 3, 8): 152792640, (1, 4, 4): 138378240, (1, 4, 5): 147026880, (1, 4, 6): 155675520, (1, 4, 7): 164324160, (1, 4, 8): 172972800, (2, 2, 2): 103783680, (2, 2, 3): 121080960, (2, 2, 4): 138378240, (2, 2, 5): 145585440, (2, 2, 6): 155675520, (2, 2, 7): 162882720, (2, 2, 8): 172972800, (2, 3, 3): 138378240, (2, 3, 4): 155675520, (2, 3, 5): 162882720, (2, 3, 6): 172972800, (2, 3, 7): 178738560, (2, 3, 8): 184504320, (2, 4, 4): 172972800, (2, 4, 5): 178738560, (2, 4, 6): 184504320, (2, 4, 7): 190270080, (2, 4, 8): 196035840}
     require(x['vals']==expected and len(expected)==44, 'complete 44-entry expected table')
     print('scale',D,'nonempty orbit representatives',x['orbit_reps'],'first-pair orbit keys',x['root_pair_orbits'])
-    print('44 exact budget optima agree with full C++ replay')
+    print('44 exact budget optima match embedded table from separate C++ enumeration (C++ not executed here)')
     print('separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17')
     print('PASS seconds',round(perf_counter()-start,3))
 if __name__=='__main__':main()
