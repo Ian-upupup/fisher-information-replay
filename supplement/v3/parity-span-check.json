@@ -1,0 +1,184 @@
+[
+  {
+    "masks": [
+      1,
+      10,
+      9
+    ],
+    "deadline": 1,
+    "span": [
+      0,
+      1
+    ],
+    "weighted_masks": [
+      1
+    ],
+    "trace": 3
+  },
+  {
+    "masks": [
+      1,
+      10,
+      9
+    ],
+    "deadline": 2,
+    "span": [
+      0,
+      1,
+      10,
+      11
+    ],
+    "weighted_masks": [
+      1,
+      10,
+      11
+    ],
+    "trace": 6
+  },
+  {
+    "masks": [
+      1,
+      10,
+      9
+    ],
+    "deadline": 3,
+    "span": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      10,
+      11
+    ],
+    "weighted_masks": [
+      1,
+      9,
+      10,
+      11
+    ],
+    "trace": 8
+  },
+  {
+    "masks": [
+      1,
+      7,
+      9
+    ],
+    "deadline": 1,
+    "span": [
+      0,
+      1
+    ],
+    "weighted_masks": [
+      1
+    ],
+    "trace": 3
+  },
+  {
+    "masks": [
+      1,
+      7,
+      9
+    ],
+    "deadline": 2,
+    "span": [
+      0,
+      1,
+      6,
+      7
+    ],
+    "weighted_masks": [
+      1,
+      7
+    ],
+    "trace": 5
+  },
+  {
+    "masks": [
+      1,
+      7,
+      9
+    ],
+    "deadline": 3,
+    "span": [
+      0,
+      1,
+      6,
+      7,
+      8,
+      9,
+      14,
+      15
+    ],
+    "weighted_masks": [
+      1,
+      7,
+      9,
+      14
+    ],
+    "trace": 9
+  },
+  {
+    "masks": [
+      7,
+      9,
+      1
+    ],
+    "deadline": 1,
+    "span": [
+      0,
+      7
+    ],
+    "weighted_masks": [
+      7
+    ],
+    "trace": 2
+  },
+  {
+    "masks": [
+      7,
+      9,
+      1
+    ],
+    "deadline": 2,
+    "span": [
+      0,
+      7,
+      9,
+      14
+    ],
+    "weighted_masks": [
+      7,
+      9,
+      14
+    ],
+    "trace": 6
+  },
+  {
+    "masks": [
+      7,
+      9,
+      1
+    ],
+    "deadline": 3,
+    "span": [
+      0,
+      1,
+      6,
+      7,
+      8,
+      9,
+      14,
+      15
+    ],
+    "weighted_masks": [
+      1,
+      7,
+      9,
+      14
+    ],
+    "trace": 9
+  }
+]

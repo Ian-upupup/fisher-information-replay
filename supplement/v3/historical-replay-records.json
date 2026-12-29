@@ -1,0 +1,47 @@
+{
+  "source": "https://certxiv.org/api/v1/papers/certxiv:2612.00211v2",
+  "checked_date_utc": "2026-12-29",
+  "note": "Historical public job records for v1 and v2; not verification of v3.",
+  "jobs": [
+    {
+      "job_id": "job-6d1bcc682aa7",
+      "runner_kind": "container-sandbox",
+      "status": "verified",
+      "commit_sha": "a289f300d19f14b602e6c912dfe516c95a377fca",
+      "earned_tcb": "TCB-2",
+      "merkle_root": "8b2ab0225ef687528e444174ef115c4fdab906af91b9cf913e7bf6493c51dfb1",
+      "finished_at": "2026-12-29T04:13:56+00:00",
+      "log_text": "Commit: a289f300d19f14b602e6c912dfe516c95a377fca\nFiles hashed: 16 \u00b7 SHA-256 Merkle Root: 8b2ab0225ef687528e444174ef115c4fdab906af91b9cf913e7bf6493c51dfb1\n[scripts] certxiv.json lists 1 check to run.\n[docker(--network=none,cap-drop=ALL,ro)] verify.py -> exit 0\n  | small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed\n  | two explicit witnesses and all three parity strategies checked using exact fractions\n  | scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334\n  | 44 exact budget optima agree with full C++ replay\n  | separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17\n  | PASS seconds 26.027"
+    },
+    {
+      "job_id": "job-c269f84c5dd4",
+      "runner_kind": "github-actions",
+      "status": "verified",
+      "commit_sha": "a289f300d19f14b602e6c912dfe516c95a377fca",
+      "earned_tcb": "TCB-2",
+      "merkle_root": "8b2ab0225ef687528e444174ef115c4fdab906af91b9cf913e7bf6493c51dfb1",
+      "finished_at": "2026-12-29T04:17:39+00:00",
+      "log_text": "Commit: a289f300d19f14b602e6c912dfe516c95a377fca\nFiles hashed: 16 \u00b7 SHA-256 Merkle Root: 8b2ab0225ef687528e444174ef115c4fdab906af91b9cf913e7bf6493c51dfb1\n[scripts] certxiv.json lists 1 check to run.\n[docker(--network=none,cap-drop=ALL,ro)] verify.py -> exit 0\n  | 4: Pull complete\n  | 00bfd61f23e6: Pull complete\n  | Digest: sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76\n  | Status: Downloaded newer image for python:3.12-slim\n  | small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed\n  | two explicit witnesses and all three parity strategies checked using exact fractions\n  | scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334\n  | 44 exact budget optima agree with full C++ replay\n  | separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17\n  | PASS seconds 18.668"
+    },
+    {
+      "job_id": "job-ea73c3a03deb",
+      "runner_kind": "container-sandbox",
+      "status": "verified",
+      "commit_sha": "7d105603cf09716e3937234234193c1b500e9670",
+      "earned_tcb": "TCB-2",
+      "merkle_root": "e04a44ca502df0f038538e7ce1374dae627d511cb20f2d8b967433367386e47d",
+      "finished_at": "2026-12-29T03:03:42+00:00",
+      "log_text": "Commit: 7d105603cf09716e3937234234193c1b500e9670\nFiles hashed: 4 \u00b7 SHA-256 Merkle Root: e04a44ca502df0f038538e7ce1374dae627d511cb20f2d8b967433367386e47d\n[scripts] certxiv.json lists 1 check to run.\n[docker(--network=none,cap-drop=ALL,ro)] verify.py -> exit 0\n  | small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed\n  | two explicit witnesses and all three parity strategies checked using exact fractions\n  | scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334\n  | 44 exact budget optima agree with full C++ replay\n  | separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17\n  | PASS seconds 25.713"
+    },
+    {
+      "job_id": "job-be3aac04f19c",
+      "runner_kind": "github-actions",
+      "status": "verified",
+      "commit_sha": "7d105603cf09716e3937234234193c1b500e9670",
+      "earned_tcb": "TCB-2",
+      "merkle_root": "e04a44ca502df0f038538e7ce1374dae627d511cb20f2d8b967433367386e47d",
+      "finished_at": "2026-12-29T03:07:23+00:00",
+      "log_text": "Commit: 7d105603cf09716e3937234234193c1b500e9670\nFiles hashed: 4 \u00b7 SHA-256 Merkle Root: e04a44ca502df0f038538e7ce1374dae627d511cb20f2d8b967433367386e47d\n[scripts] certxiv.json lists 1 check to run.\n[docker(--network=none,cap-drop=ALL,ro)] verify.py -> exit 0\n  | 4: Pull complete\n  | 00bfd61f23e6: Pull complete\n  | Digest: sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76\n  | Status: Downloaded newer image for python:3.12-slim\n  | small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed\n  | two explicit witnesses and all three parity strategies checked using exact fractions\n  | scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334\n  | 44 exact budget optima agree with full C++ replay\n  | separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17\n  | PASS seconds 14.311"
+    }
+  ]
+}

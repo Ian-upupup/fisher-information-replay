@@ -1,0 +1,6 @@
+small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed
+two explicit witnesses and all three parity strategies checked using exact fractions
+scale 11531520 nonempty orbit representatives 4335 first-pair orbit keys 4334
+44 exact budget optima agree with full C++ replay
+separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17
+PASS seconds 29.418
