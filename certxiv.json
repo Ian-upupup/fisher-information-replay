@@ -1,0 +1,10 @@
+{
+  "checks": [
+    {
+      "run": "verify.py",
+      "args": [],
+      "timeout_seconds": 120
+    }
+  ],
+  "requirements": []
+}

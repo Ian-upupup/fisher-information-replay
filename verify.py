@@ -1,0 +1,154 @@
+"""Exact offline replay, Python standard library only.
+Independent of exact.cpp: XOR-translation orbits, topological subset-size order,
+combined DP passes, and restricted-growth brute force on small test universes.
+"""
+from math import lcm
+from fractions import Fraction
+from itertools import product
+from time import perf_counter
+import json
+from pathlib import Path
+Q=(1,7,9,10,11,14); W=(3,2,2,1,2,2)
+
+def solve(n, qs, ws, caps):
+    assert n>0 and n&(n-1)==0
+    amax,bmax=caps[1:]; stride=bmax+1; N=1<<n; whole=N-1; L=lcm(*range(1,n+1)); D=n*L
+    sizes=[s.bit_count() for s in range(N)]
+    v=[0]*N
+    for s in range(1,N):
+        elems=[x for x in range(n) if s>>x&1]
+        v[s]=sum(w*sum((-1)**((q&x).bit_count()%2) for x in elems)**2 for q,w in zip(qs,ws))*(L//len(elems))
+    orbit=[-1]*N; orbit[0]=0; reps=[]
+    for s in range(1,N):
+        if orbit[s]>=0: continue
+        reps.append(s)
+        elements=[x for x in range(n) if s>>x&1]
+        for d in range(n):
+            A=sum(1<<(x^d) for x in elements)
+            assert orbit[A] in (-1,s) and v[A]==v[s]
+            orbit[A]=s
+    assert all(s>=0 for s in orbit)
+    reps.sort(key=lambda s:(sizes[s],s)); P={};H={};B={};F={}
+    # The empty remainder is handled explicitly; all proper blocks computed earlier by cardinality.
+    for s in reps:
+        r=s.bit_count(); base=v[s]; p=[-1]*stride; p[1]=base
+        h=[-1]*((amax+1)*stride)
+        b=[0,-1,-1,-1]; bal=[0,-1,-1,-1]
+        root=s&-s; m=s^root;t=m
+        while True:
+            A=t|root;C=s^A
+            if C:
+                x,y=orbit[A],orbit[C]; pp=P[x];pr=P[y];hr=H[y]; xa=sizes[A];yc=sizes[C]
+                ca=v[A]; cc=v[C]
+                for k in range(1,min(yc,bmax-1)+1):
+                    candidate=ca+pr[k]
+                    if candidate>p[k+1]:p[k+1]=candidate
+                for a in range(2,min(amax,yc+1)+1):
+                    dest=a*stride;old=(a-1)*stride
+                    for j in range(1,min(xa,bmax-a+1)+1):
+                        first=ca+pp[j]
+                        for k in range(a-1,min(yc,bmax-j)+1):
+                            z=hr[old+k]
+                            if z<0:continue
+                            idx=dest+j+k;candidate=first+z
+                            if candidate>h[idx]:h[idx]=candidate
+                for d in (1,2,3):
+                    z=ca+cc+B[x][d-1]+B[y][d-1]
+                    if z>b[d]:b[d]=z
+                    if xa==yc and F[x][d-1]>=0 and F[y][d-1]>=0:
+                        z=ca+cc+F[x][d-1]+F[y][d-1]
+                        if z>bal[d]:bal[d]=z
+            if t==0:break
+            t=(t-1)&m
+        for k in range(1,min(bmax,r)+1):h[stride+k]=base+p[k]
+        for d in (1,2,3):b[d]=max(b[d],base+b[d-1])
+        P[s]=p;H[s]=h;B[s]=b;F[s]=bal
+    vals={}
+    for a in range(1,amax+1):
+        for b in range(a,bmax+1):vals[(1,a,b)]=v[whole]+H[whole][a*stride+b]
+    for a in range(2,amax+1):
+        for b in range(a,bmax+1):vals[(2,a,b)]=-1
+    root=whole&-whole;m=whole^root;t=m
+    # Translate each ordered first block to its representative; complement transforms with it.
+    # Hence pairs are determined by representative of A; include both sizes automatically.
+    seen=set()
+    while True:
+        A=t|root;C=whole^A
+        if C:
+            x,y=orbit[A],orbit[C]
+            if (x,y) not in seen:
+                seen.add((x,y)); hx,hy=H[x],H[y]; base=v[A]+v[C]
+                for a in range(2,amax+1):
+                    for b in range(a,bmax+1):
+                        for a1 in range(1,a):
+                            for b1 in range(a1,b-(a-a1)+1):
+                                z=hx[a1*stride+b1];u=hy[(a-a1)*stride+b-b1]
+                                if min(z,u)>=0 and base+z+u>vals[(2,a,b)]:vals[(2,a,b)]=base+z+u
+        if t==0:break
+        t=(t-1)&m
+    return {'scale':D,'orbit_reps':len(reps),'root_pair_orbits':len(seen),'P':P[whole],'balanced':F[whole],'binary':B[whole],'vals':vals,'cell':v}
+
+def brute_partitions(n):
+    # Restricted growth strings, a completely different small-instance exhaustive enumerator.
+    def go(labels,maxlabel):
+        if len(labels)==n:
+            blocks=[0]*(maxlabel+1)
+            for i,v in enumerate(labels):blocks[v]|=1<<i
+            yield tuple(blocks);return
+        for k in range(maxlabel+2):yield from go(labels+[k],max(maxlabel,k))
+    yield from go([0],0)
+
+def refines(p,q):return all(any(a&b==a for b in p) for a in q)
+def isbinary(p,q):return refines(p,q) and all(sum(a&b==a for a in q)<=2 for b in p)
+def small_tests():
+    for n,qs,ws,caps in [(4,(1,2,3),(1,4,2),(2,3,4)),(4,(1,2,3),(3,3,1),(2,4,4))]:
+        x=solve(n,qs,ws,caps); cell=x['cell'];parts=list(brute_partitions(n));pmax=[max(sum(cell[s] for s in p) for p in parts if len(p)==k) for k in range(1,n+1)]; assert x['P'][1:]==pmax
+        vals={};bb=-1
+        for p,q,r in product(parts,repeat=3):
+            if len(p)>caps[0] or len(q)>caps[1] or len(r)>caps[2] or not refines(p,q) or not refines(q,r):continue
+            budget=(len(p),len(q),len(r));value=sum(cell[s] for z in (p,q,r) for s in z);vals[budget]=max(vals.get(budget,-1),value)
+            if isbinary(p,q) and isbinary(q,r):bb=max(bb,value)
+        assert vals==x['vals'],(vals,x['vals'])
+        # Unconstrained binary is maximized separately, without the smaller test global cap.
+        unrestricted=max(sum(cell[s] for z in (p,q,r) for s in z) for p,q,r in product(parts,repeat=3) if len(p)<=2 and isbinary(p,q) and isbinary(q,r))
+        assert unrestricted==x['binary'][3] and bb<=unrestricted
+        # Brute force traces also checked by direct fractional expression, not the scaled DP formula.
+        for s in range(1,1<<n):
+            direct=Fraction(sum(w*sum((-1)**((q&i).bit_count()%2) for i in range(n) if s>>i&1)**2 for q,w in zip(qs,ws)),n*s.bit_count());assert direct==Fraction(cell[s],x['scale'])
+    print('small-instance distinct-weight and tied-weight restricted-growth triple enumeration passed')
+
+def trace(p):
+    return sum((Fraction(sum(w*sum((-1)**((q&i).bit_count()%2) for i in range(16) if s>>i&1)**2 for q,w in zip(Q,W)),16*s.bit_count()) for s in p),Fraction(0))
+def check_witnesses():
+    witnesses=[((43605,21930),(10305,33300,5250,16680),(65,10240,20,33280,130,5120,40,16640)),((60285,5250),(10305,33300,16680,5250),(65,10240,20,33280,40,16640,130,5120))]
+    for p,q,r in witnesses:
+        for blocks,k in zip((p,q,r),(2,4,8)):
+            assert len(blocks)==k and all(a>0 for a in blocks) and sum(a.bit_count() for a in blocks)==16
+            assert all(not(a&b) for i,a in enumerate(blocks) for b in blocks[i+1:])
+        assert refines(p,q) and refines(q,r)
+        assert tuple(trace(z) for z in (p,q,r))==(2,6,9)
+    assert isbinary(witnesses[0][0],witnesses[0][1]) and isbinary(witnesses[0][1],witnesses[0][2])
+    assert not isbinary(witnesses[1][0],witnesses[1][1])
+    for masks,expected in [((1,10,9),(3,6,8)),((1,7,9),(3,5,9)),((7,9,1),(2,6,9))]:
+        partitions=[]
+        for t in (1,2,3):
+            d={}
+            for x in range(16):
+                k=tuple((q&x).bit_count()%2 for q in masks[:t]);d[k]=d.get(k,0)|(1<<x)
+            partitions.append(tuple(d.values()))
+        assert tuple(trace(z) for z in partitions)==expected
+    print('two explicit witnesses and all three parity strategies checked using exact fractions')
+
+def main():
+    start=perf_counter();small_tests();check_witnesses();x=solve(16,Q,W,(2,4,8));D=x['scale']
+    assert (x['P'][2],x['P'][4],x['P'][8])==(3*D,6*D,9*D)
+    assert x['binary'][3]==x['balanced'][3]==17*D
+    assert max(x['vals'].values())==x['vals'][2,4,8]==17*D
+    # Independent exact 44-entry expected table from full non-orbit C++ replay.
+    expected={(1, 1, 1): 0, (1, 1, 2): 34594560, (1, 1, 3): 51891840, (1, 1, 4): 69189120, (1, 1, 5): 77837760, (1, 1, 6): 86486400, (1, 1, 7): 95135040, (1, 1, 8): 103783680, (1, 2, 2): 69189120, (1, 2, 3): 86486400, (1, 2, 4): 103783680, (1, 2, 5): 110990880, (1, 2, 6): 121080960, (1, 2, 7): 128288160, (1, 2, 8): 138378240, (1, 3, 3): 103783680, (1, 3, 4): 121080960, (1, 3, 5): 128288160, (1, 3, 6): 138378240, (1, 3, 7): 144144000, (1, 3, 8): 152792640, (1, 4, 4): 138378240, (1, 4, 5): 147026880, (1, 4, 6): 155675520, (1, 4, 7): 164324160, (1, 4, 8): 172972800, (2, 2, 2): 103783680, (2, 2, 3): 121080960, (2, 2, 4): 138378240, (2, 2, 5): 145585440, (2, 2, 6): 155675520, (2, 2, 7): 162882720, (2, 2, 8): 172972800, (2, 3, 3): 138378240, (2, 3, 4): 155675520, (2, 3, 5): 162882720, (2, 3, 6): 172972800, (2, 3, 7): 178738560, (2, 3, 8): 184504320, (2, 4, 4): 172972800, (2, 4, 5): 178738560, (2, 4, 6): 184504320, (2, 4, 7): 190270080, (2, 4, 8): 196035840}
+    assert x['vals']==expected and len(expected)==44
+    print('scale',D,'nonempty orbit representatives',x['orbit_reps'],'first-pair orbit keys',x['root_pair_orbits'])
+    print('44 exact budget optima agree with full C++ replay')
+    print('separate 3 6 9; full balanced 17; unconstrained binary 17; unrestricted nested global capacities 17')
+    print('PASS seconds',round(perf_counter()-start,3))
+if __name__=='__main__':main()
